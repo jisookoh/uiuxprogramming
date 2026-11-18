@@ -83,10 +83,19 @@ const filterButtons = document.querySelectorAll(".filter-button");
 let currentFilter = "all";
 
 const GUESTBOOK_STORAGE_KEY = "wedding-guestbook-entries";
+const GUESTBOOK_LIKES_KEY = "wedding-guestbook-likes";
+let guestbookLikes;
+try {
+  const savedLikes = JSON.parse(
+    localStorage.getItem(GUESTBOOK_LIKES_KEY) ?? "[]",
+  );
+  guestbookLikes = Array.isArray(savedLikes) ? savedLikes : [];
+} catch (error) {
+  guestbookLikes = [];
+}
 const formData = {};
 let guestbookEntries = loadGuestbookEntries();
 
-// 방명록 빈 상태
 const emptyState = document.createElement("li");
 const emptyTitle = document.createElement("h3");
 const emptyDescription = document.createElement("p");
@@ -364,21 +373,74 @@ function saveGuestbookEntries() {
 function addGuestbookItem(guestbookEntry) {
   const $item = document.createElement("li");
   const $meta = document.createElement("div");
+  const $metaInfo = document.createElement("div");
   const $nickname = document.createElement("strong");
   const $relation = document.createElement("span");
+  const $createdDate = document.createElement("time");
   const $message = document.createElement("p");
+  const createdAt = new Date(guestbookEntry.createdAt);
+  const hasCreatedAt = !Number.isNaN(createdAt.getTime());
 
   $item.className = "guestbook-item";
   $item.dataset.guestbookEntry = guestbookEntry.id;
+  $item.dataset.likeId = `entry-${guestbookEntry.id}`;
   $meta.className = "guestbook-meta";
+  $metaInfo.className = "guestbook-meta-info";
   $nickname.textContent = guestbookEntry.nickname;
   $relation.textContent = `${guestbookEntry.relation} · ${guestbookEntry.detailRelation}`;
   $message.textContent = guestbookEntry.message;
 
-  $meta.append($nickname, $relation);
-  $item.append($meta, $message);
+  $metaInfo.append($relation);
+
+  if (hasCreatedAt) {
+    $createdDate.className = "guestbook-date";
+    $createdDate.dateTime = guestbookEntry.createdAt;
+    $createdDate.textContent = new Intl.DateTimeFormat("ko-KR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(createdAt);
+    $metaInfo.append($createdDate);
+  }
+
+  $meta.append($nickname, $metaInfo);
+  $item.append($meta, $message, createLikeButton($item.dataset.likeId));
   $guestbookList.append($item);
 }
+
+function createLikeButton(id) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "guestbook-like";
+  button.dataset.likeId = id;
+  updateLikeButton(button);
+  button.addEventListener("click", () => {
+    const index = guestbookLikes.indexOf(id);
+
+    if (index === -1) {
+      guestbookLikes.push(id);
+    } else {
+      guestbookLikes.splice(index, 1);
+    }
+
+    updateLikeButton(button);
+    try {
+      localStorage.setItem(GUESTBOOK_LIKES_KEY, JSON.stringify(guestbookLikes));
+    } catch {}
+  });
+  return button;
+}
+
+function updateLikeButton(button) {
+  const liked = guestbookLikes.indexOf(button.dataset.likeId) !== -1;
+  button.classList.toggle("is-liked", liked);
+  button.setAttribute("aria-pressed", String(liked));
+  button.textContent = liked ? "♥ 좋아요" : "♡ 좋아요";
+}
+
+document.querySelectorAll(".guestbook-item[data-like-id]").forEach((item) => {
+  item.append(createLikeButton(item.dataset.likeId));
+});
 
 function updateCurrentNav() {
   const currentHash = window.location.hash;
@@ -425,10 +487,18 @@ document.addEventListener("keydown", (event) => {
 
 navLinks.forEach((link) => {
   link.addEventListener("click", () => {
-    mainNav.classList.toggle("is-open");
+    mainNav.classList.remove("is-open");
     menuToggle.textContent = "메뉴 열기";
     menuToggle.setAttribute("aria-expanded", "false");
   });
+});
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth <= 700) return;
+
+  mainNav.classList.remove("is-open");
+  menuToggle.textContent = "메뉴 열기";
+  menuToggle.setAttribute("aria-expanded", "false");
 });
 
 function getVisibleGuestbook() {
@@ -494,14 +564,6 @@ filterButtons.forEach((button) => {
         ? `${filterName} 지인이 남긴 방명록이 ${count}개가 표시됩니다.`
         : `${filterName} 방명록이 없습니다. 다른 조건을 선택해 보세요.`;
   });
-});
-
-emptyState.querySelector("a").addEventListener("click", (event) => {
-  if (currentFilter === "all") return;
-  event.preventDefault();
-  const allButton = document.querySelector('[data-filter="all"]');
-  allButton.click();
-  allButton.focus();
 });
 
 function saveCurrentGuestbookEntry() {

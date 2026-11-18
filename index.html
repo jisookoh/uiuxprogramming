@@ -23,7 +23,7 @@
 
     <a class="skip-link" href="#top">본문 바로가기</a>
 
-    <header>
+    <header class="site-header">
       <div class="theme-toggle">
         <button
           id="theme-button"
@@ -36,6 +36,10 @@
         </button>
       </div>
 
+      <a class="sidebar-cta" href="#send-messages">
+        <span aria-hidden="true">+</span> 축하 메시지 남기기
+      </a>
+
       <button
         id="menu-toggle"
         class="menu-toggle"
@@ -43,7 +47,7 @@
         aria-controls="main-nav"
         aria-expanded="false"
       >
-        메뉴열기
+        메뉴 열기
       </button>
 
       <nav id="main-nav" class="main-nav" aria-label="주요 메뉴">
@@ -250,14 +254,14 @@
         </div>
 
         <ul id="guestbook-list" class="guestbook-list" aria-live="polite">
-          <li class="guestbook-item">
+          <li class="guestbook-item" data-like-id="sample-hyangdan">
             <div class="guestbook-meta">
               <strong>향단이</strong>
               <span>신랑 · 친구/지인</span>
             </div>
             <p>두 분의 결혼을 진심으로 축하해요. 오래오래 행복하세요!</p>
           </li>
-          <li class="guestbook-item">
+          <li class="guestbook-item" data-like-id="sample-bangja">
             <div class="guestbook-meta">
               <strong>방자</strong>
               <span>신랑 · 친구/지인</span>
