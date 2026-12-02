@@ -401,6 +401,18 @@ form {
   font-size: 13px;
 }
 
+.messages-card .draft-reminder {
+  margin: 8px 0 0;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.messages-card .draft-reminder[hidden] {
+  display: none;
+}
+
 .guestbook-list {
   display: flex;
   flex-direction: column;
@@ -963,6 +975,98 @@ body.dark .send-message-flow .summary-list > div {
   transform: translateY(0);
 }
 
+.draft-choice-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: 0 20px 60px #120e0c55;
+}
+
+.draft-choice-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.draft-choice-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--surface-soft);
+  color: var(--accent);
+  font-size: 26px;
+}
+
+.draft-choice-dialog .draft-choice-label {
+  margin: 24px 0 6px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.draft-choice-dialog h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 25px;
+}
+
+.draft-choice-dialog #draft-choice-description {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.draft-choice-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.draft-choice-actions button {
+  min-height: 50px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+
+.draft-choice-actions #draft-restart {
+  border: 1px solid var(--line);
+  background: var(--transparent);
+  color: var(--ink);
+}
+
+.draft-choice-actions #draft-restart:hover {
+  background: var(--hover-surface);
+}
+
+#draft-status {
+  margin: 0 44px 20px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#draft-status:empty {
+  display: none;
+}
+
+body.dark #draft-status {
+  background: var(--surface-raised);
+  color: var(--muted);
+}
+
 /*  웹 페이지가 표시되는 가로 폭이 620px 이하일 때만 적용 */
 @media (max-width: 620px) {
   body {
@@ -1024,10 +1128,15 @@ body.dark .send-message-flow .summary-list > div {
   .main-nav ul a.is-current {
     background-color: var(--hover-surface);
   }
+
 }
 
 /*  웹 페이지가 표시되는 가로 폭이 499px 이하일 때만 적용 */
 @media (max-width: 499px) {
+  .draft-choice-dialog {
+    padding: 28px 24px;
+  }
+
   section {
     margin-top: 40px;
   }

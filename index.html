@@ -224,6 +224,9 @@
             방명록 남기기
           </button>
         </div>
+        <p id="draft-reminder" class="draft-reminder" role="status" hidden>
+          작성 중인 방명록이 있어요!
+        </p>
         <p>두 사람의 새로운 출발을 축하해 주세요.</p>
 
         <div class="filters" role="group" aria-label="방명록 표시 범위">
@@ -271,6 +274,30 @@
         </ul>
       </section>
 
+      <dialog
+        id="draft-choice-dialog"
+        class="draft-choice-dialog"
+        aria-labelledby="draft-choice-title"
+        aria-describedby="draft-choice-description"
+      >
+        <button
+          id="draft-choice-close"
+          class="dialog-close-button"
+          type="button"
+          aria-label="안내 닫기"
+        ><span aria-hidden="true">×</span></button>
+        <span class="draft-choice-icon" aria-hidden="true">✎</span>
+        <p class="draft-choice-label">작성 중인 방명록</p>
+        <h2 id="draft-choice-title">이어서 작성할까요?</h2>
+        <p id="draft-choice-description">
+          작성하던 내용이 남아 있어요.<br />마지막으로 입력하던 곳부터 이어갈 수 있습니다.
+        </p>
+        <div class="draft-choice-actions">
+          <button id="draft-continue" type="button">이어서 작성하기</button>
+          <button id="draft-restart" type="button">처음부터 작성하기</button>
+        </div>
+      </dialog>
+
       <dialog id="send-message-dialog" aria-labelledby="send-message-title">
         <button
           id="dialog-close-button"
@@ -280,6 +307,9 @@
         >
           <span aria-hidden="true">×</span>
         </button>
+
+        <p id="draft-status" role="status" aria-live="polite"></p>
+
         <form
           id="send-message-flow"
           class="send-message-flow"

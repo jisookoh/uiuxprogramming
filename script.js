@@ -46,6 +46,11 @@ $historyImageClose.addEventListener("click", () => {
 });
 
 const $openMessageButton = document.querySelector("#open-message-button");
+const $draftReminder = document.querySelector("#draft-reminder");
+const $draftChoiceDialog = document.querySelector("#draft-choice-dialog");
+const $draftChoiceClose = document.querySelector("#draft-choice-close");
+const $draftContinue = document.querySelector("#draft-continue");
+const $draftRestart = document.querySelector("#draft-restart");
 const $agreeCheck = document.querySelector("#agree-check");
 const $agreeNext = document.querySelector("#agree-next");
 const $sendMessageDialog = document.querySelector("#send-message-dialog");
@@ -123,6 +128,8 @@ function showStep(index) {
     item.classList.toggle("is-active", i === index - 1);
     item.classList.toggle("is-complete", i < index - 1);
   });
+
+  if (currentStep <= 3) saveDraft();
 }
 
 function updateMessageExperience() {
@@ -239,10 +246,40 @@ function updateMessageSummary() {
 
 $agreeCheck.addEventListener("change", handleAgreeChange);
 
-$openMessageButton.addEventListener("click", () => {
-  resetMessageFlow();
+function openMessageFlow() {
+  if (currentStep === 4) showStep(3);
   $sendMessageDialog.showModal();
-  $agreeCheck.focus();
+  if (currentStep === 0) $agreeCheck.focus();
+  if (currentStep === 1) $nicknameInput.focus();
+  if (currentStep === 2) $relationInputs[0].focus();
+  if (currentStep === 3) $messageInput.focus();
+}
+
+$openMessageButton.addEventListener("click", () => {
+  if (currentStep === 5) resetMessageFlow();
+
+  if (hasDraftInput(getDraftValue())) {
+    $draftChoiceDialog.showModal();
+    $draftContinue.focus();
+  } else {
+    openMessageFlow();
+  }
+});
+
+$draftChoiceClose.addEventListener("click", () => {
+  $draftChoiceDialog.close();
+});
+
+$draftContinue.addEventListener("click", () => {
+  $draftChoiceDialog.close();
+  openMessageFlow();
+});
+
+$draftRestart.addEventListener("click", () => {
+  if (isSubmitting) return;
+  restartMessageFlow();
+  $draftChoiceDialog.close();
+  openMessageFlow();
 });
 
 $sendMessageCancel.addEventListener("click", () => {
@@ -324,6 +361,11 @@ function resetMessageFlow() {
   $detailRelation.value = "";
   $relationInputs.forEach((input) => (input.checked = false));
   $otherRelation.hidden = true;
+  $otherRelation.disabled = true;
+  $otherRelation.setAttribute("aria-expanded", "false");
+  $form.querySelectorAll("[aria-invalid]").forEach((input) => {
+    input.removeAttribute("aria-invalid");
+  });
   document
     .querySelectorAll(".error-message")
     .forEach((error) => (error.textContent = ""));
@@ -356,6 +398,116 @@ function loadGuestbookEntries() {
   } catch (error) {
     return [];
   }
+}
+
+const draftKey = "draft-v1";
+const draftStatus = document.querySelector("#draft-status");
+
+function getDraftValue() {
+  const $relation = document.querySelector('input[name="relation"]:checked');
+  return {
+    agree: $agreeCheck.checked,
+    nickname: $nicknameInput.value,
+    relation: $relation ? $relation.value : "",
+    detailRelation: $detailRelation.value,
+    otherRelation: $otherRelation.value,
+    message: $messageInput.value,
+    step: currentStep,
+  };
+}
+
+function hasDraftInput(draft) {
+  return Boolean(
+    draft.agree || draft.nickname || draft.relation || draft.detailRelation ||
+      draft.otherRelation || draft.message,
+  );
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(draftKey);
+  } catch (error) {
+    // 저장소를 사용할 수 없는 경우
+  }
+  draftStatus.textContent = "";
+  $draftReminder.hidden = true;
+}
+
+function saveDraft() {
+  const draft = getDraftValue();
+
+  if (!hasDraftInput(draft)) {
+    clearDraft();
+    return;
+  }
+
+  $draftReminder.hidden = false;
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify(draft));
+
+    const savedMessage = "작성 내용을 임시 보관했어요.";
+
+    if (draftStatus.textContent !== savedMessage) {
+      draftStatus.textContent = savedMessage;
+    }
+  } catch {
+    draftStatus.textContent =
+      "임시 보관을 사용할 수 없어요. 새로고침 전에 등록해 주세요.";
+  }
+}
+
+function readDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey));
+
+    if (!draft || typeof draft.nickname !== "string") return null;
+
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+function restoreDraft() {
+  const draft = readDraft();
+
+  if (!draft || !hasDraftInput(draft)) return;
+
+  $agreeCheck.checked = draft.agree === true;
+  handleAgreeChange();
+  $nicknameInput.value = draft.nickname.slice(0, 10);
+  $relationInputs.forEach((input) => {
+    input.checked = input.value === draft.relation;
+  });
+  $detailRelation.value = draft.detailRelation || "";
+  const isOther = $detailRelation.value === "기타";
+  $otherRelation.hidden = !isOther;
+  $otherRelation.disabled = !isOther;
+  $otherRelation.setAttribute("aria-expanded", String(isOther));
+  $otherRelation.value = String(draft.otherRelation || "").slice(0, 20);
+  $messageInput.value = String(draft.message || "").slice(0, 300);
+  updateMessageExperience();
+
+  formData.nickname = $nicknameInput.value.trim();
+  formData.relation = draft.relation || "";
+  formData.detailRelation = isOther
+    ? $otherRelation.value.trim()
+    : $detailRelation.value;
+
+  const step = Number.isInteger(draft.step) && draft.step >= 0 && draft.step <= 3
+    ? draft.step
+    : 0;
+  showStep(step);
+}
+
+restoreDraft();
+
+$form.addEventListener("input", saveDraft);
+$form.addEventListener("change", saveDraft);
+
+function restartMessageFlow() {
+  clearDraft();
+  resetMessageFlow();
 }
 
 function saveGuestbookEntries() {
@@ -583,6 +735,7 @@ function saveCurrentGuestbookEntry() {
     return false;
   }
 
+  clearDraft();
   renderGuestbookEntries();
   $completeMessage.textContent = `${guestbookEntry.nickname}님의 축하 메시지가 방명록에 등록되었습니다.`;
   return true;
