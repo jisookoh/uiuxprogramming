@@ -291,6 +291,7 @@
         <h2 id="draft-choice-title">이어서 작성할까요?</h2>
         <p id="draft-choice-description">
           작성하던 내용이 남아 있어요.<br />마지막으로 입력하던 곳부터 이어갈 수 있습니다.
+          처음부터 작성하면 작성 중인 내용만 지워지고, 이미 등록한 방명록은 그대로 남습니다.
         </p>
         <div class="draft-choice-actions">
           <button id="draft-continue" type="button">이어서 작성하기</button>
@@ -340,7 +341,7 @@
             </label>
             <div class="step-actions">
               <button id="send-message-cancel" type="button">닫기</button>
-              <button id="agree-next" type="button" disabled>다음</button>
+              <button id="agree-next" type="button" disabled>닉네임 입력하기</button>
             </div>
           </section>
 
@@ -353,8 +354,9 @@
               type="text"
               maxlength="10"
               placeholder="예: 홍길동 또는 길동이"
-              aria-describedby="nickname-error"
+              aria-describedby="nickname-helper nickname-error"
             />
+            <p id="nickname-helper" class="helper-message">필수 항목 · 10자 이내로 입력해 주세요.</p>
             <p id="nickname-error" class="error-message" aria-live="polite"></p>
             <button id="nickname-next" type="button">
               신랑♥신부 관계 선택하기
@@ -366,16 +368,16 @@
             <fieldset>
               <legend>관계</legend>
               <label
-                ><input type="radio" name="relation" value="신랑" /> 신랑</label
+                ><input type="radio" name="relation" value="신랑" aria-describedby="relation-error" /> 신랑</label
               >
               <label
-                ><input type="radio" name="relation" value="신부" /> 신부</label
+                ><input type="radio" name="relation" value="신부" aria-describedby="relation-error" /> 신부</label
               >
             </fieldset>
             <p id="relation-error" class="error-message" aria-live="polite"></p>
 
             <label for="detail-relation">세부 관계</label>
-            <select id="detail-relation" class="required-field" name="relation">
+            <select id="detail-relation" class="required-field" name="relation" aria-describedby="detail-error">
               <option value="">선택해 주세요</option>
               <option value="가족">가족</option>
               <option value="친구/지인">친구/지인</option>
@@ -388,6 +390,7 @@
               type="text"
               maxlength="20"
               aria-label="기타 관계"
+              aria-describedby="detail-error"
               placeholder="관계를 입력해 주세요"
               hidden
             />

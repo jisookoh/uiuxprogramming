@@ -736,6 +736,12 @@ function saveCurrentGuestbookEntry() {
   }
 
   clearDraft();
+  currentFilter = "all";
+  filterButtons.forEach((button) => {
+    const selected = button.dataset.filter === currentFilter;
+    button.classList.toggle("is-active", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
   renderGuestbookEntries();
   $completeMessage.textContent = `${guestbookEntry.nickname}님의 축하 메시지가 방명록에 등록되었습니다.`;
   return true;
