@@ -12,6 +12,9 @@ $themeButton.addEventListener("click", () => {
   $themeIcon.src = isDark
     ? "./assets/icons/sun.svg"
     : "./assets/icons/moon.svg";
+  const nextTheme = isDark ? "라이트 모드로 변경" : "다크 모드로 변경";
+  $themeButton.setAttribute("aria-label", nextTheme);
+  $themeButton.title = nextTheme;
 });
 
 $tabs.forEach((tab) => {
@@ -34,10 +37,17 @@ $tabs.forEach((tab) => {
 });
 
 $historyImages.forEach((image) => {
+  image.setAttribute("aria-label", `${image.alt} 크게 보기`);
   image.addEventListener("click", () => {
     $historyLargeImage.src = image.src;
     $historyLargeImage.alt = image.alt;
     $historyImageDialog.showModal();
+  });
+  image.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      image.click();
+    }
   });
 });
 

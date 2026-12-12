@@ -24,6 +24,7 @@
     <a class="skip-link" href="#top">본문 바로가기</a>
 
     <header class="site-header">
+      <a class="site-brand" href="#intro" aria-label="청첩장 처음으로">M <span>&</span> C</a>
       <div class="theme-toggle">
         <button
           id="theme-button"
@@ -62,13 +63,24 @@
 
     <main id="top" tabindex="-1">
       <section id="intro" class="intro-card">
-        <h1>몽룡과 춘향,<br />저희 결혼합니다.</h1>
-        <p>
+        <p class="intro-eyebrow">THE WEDDING OF</p>
+        <h1>몽룡 <span>그리고</span> 춘향</h1>
+        <p class="intro-date">2026. 10. 24 <span>·</span> SATURDAY</p>
+        <div class="intro-portrait">
+          <img src="./assets/images/gallary_4.png" alt="혼례복을 입은 몽룡과 춘향의 웨딩 사진" />
+        </div>
+        <p class="intro-message">
           오랜 기다림 끝에 두 사람이 하나가 되는 자리에 소중한 분들을 모십니다.
         </p>
+        <div class="intro-details">
+          <strong>2026년 10월 24일 토요일 낮 12시</strong>
+          <span>광한루 웨딩홀 1층 사랑관</span>
+        </div>
+        <div class="intro-links"><a href="#directions">오시는 길 <span aria-hidden="true">↗</span></a><a href="#send-messages">축하 메시지 <span aria-hidden="true">↗</span></a></div>
       </section>
 
       <section id="our-history">
+        <p class="section-kicker">OUR STORY</p>
         <h2>Our History</h2>
         <p>우리의 아름다운 순간들을 함께해 주세요.</p>
 
@@ -119,7 +131,7 @@
           </button>
         </div>
 
-        <p class="history-guide">사진을 클릭하면 더 크게 볼 수 있어요.</p>
+        <p class="history-guide">사진을 선택하면 더 크게 볼 수 있어요.</p>
 
         <figure
           id="history-first-meet"
@@ -129,6 +141,7 @@
         >
           <img
             class="history-image"
+            role="button" tabindex="0"
             src="./assets/images/gallary_1.png"
             alt="묭룡이와 춘향이가 호수 다리 위에서 처음 만나서 이야기 하는 사진"
             title="묭룡이와 춘향이가 호수 다리 위에서 처음 만나서 이야기 하는 사진"
@@ -146,6 +159,7 @@
         >
           <img
             class="history-image"
+            role="button" tabindex="0"
             src="./assets/images/gallary_2.png"
             alt="몽룡이와 춘향이가 카페에 앉아서 첫 1주년을 기념하는 사진, 앞으로도 오랫동안 함께해요라고 적혀있습니다"
             title="몽룡이와 춘향이가 카페에 앉아서 첫 1주년을 기념하는 사진, 앞으로도 오랫동안 함께해요라고 적혀있습니다"
@@ -163,6 +177,7 @@
         >
           <img
             class="history-image"
+            role="button" tabindex="0"
             src="./assets/images/gallary_3.png"
             alt="몽룡이가 춘향이에게 한쪽 무릎을 꿇고 반지를 주면서 프로포즈하는 장면"
             title="몽룡이가 춘향이에게 한쪽 무릎을 꿇고 반지를 주면서 프로포즈하는 장면"
@@ -180,6 +195,7 @@
         >
           <img
             class="history-image"
+            role="button" tabindex="0"
             src="./assets/images/gallary_4.png"
             alt="몽룡이와 춘향이가 결혼식날 예복을 입고 다정하게 있는 장면"
             title="몽룡이와 춘향이가 결혼식날 예복을 입고 다정하게 있는 장면"
@@ -206,6 +222,7 @@
       </dialog>
 
       <section id="directions">
+        <p class="section-kicker">LOCATION</p>
         <h2>오시는 길</h2>
         <p>
           일시: 2026년 10월 24일 토요일 낮 12시<br />
@@ -218,6 +235,7 @@
       </section>
 
       <section id="send-messages" class="messages-card">
+        <p class="section-kicker">GUESTBOOK</p>
         <div class="messages-title-row">
           <h2>방명록</h2>
           <button id="open-message-button" class="small-button" type="button">
@@ -481,6 +499,8 @@
     </main>
 
     <footer>
+      <p class="footer-signature">몽룡 <span>&</span> 춘향</p>
+      <p>소중한 마음으로 함께해 주셔서 감사합니다.</p>
       <small>© 2026 모바일 청첩장</small>
     </footer>
 
